@@ -1,0 +1,32 @@
+# Source: Electrophysiological and pharmacological characterization of a mammalian Shaw channel expressed in NIH 3T3 fibroblasts. J. Neurophysiol., 1995, 74, 207-17
+# Temperature: 22 C | EK: -80 mV
+
+const:
+    ek: -80*mV
+
+# Kv3.1 — Model 26
+# Source: Electrophysiological and pharmacological characterization
+# of a mammalian Shaw channel expressed in NIH 3T3 fibroblasts.
+# J. Neurophysiol., 1995, 74, 207-17
+# Temperature: 22 C | EK: -80 mV
+
+const:
+    ek: -80*mV
+
+equations:
+    gat_vars: |
+        mAlpha = 0.11325*exp(0.025*v/mV)/ms : Hz
+        mBeta = 0.00927*exp(-0.01511*v/mV)/ms : Hz
+        mInf = mAlpha/(mAlpha + mBeta) : 1
+        mTau = 1/(mAlpha + mBeta) : second
+
+        hAlpha = 0.00173*exp(-0.1942*v/mV)/ms : Hz
+        hBeta = 0.0935*exp(0.0058*v/mV)/ms : Hz
+        hInf = hAlpha/(hAlpha + hBeta) : 1
+        hTau = 1/(hAlpha + hBeta) : second
+
+        dm/dt = (mInf-m)/mTau : 1
+        dh/dt = (hInf-h)/hTau : 1
+
+    volt_eqs: |
+        IKv3 = -gKv3*m**4*h*(v-ek) : ampere

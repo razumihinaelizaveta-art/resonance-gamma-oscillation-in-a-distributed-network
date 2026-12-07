@@ -1,0 +1,16 @@
+# Source: Kv3.1-Kv3.2 channels underlie a high-voltage-activating component of the delayed rectifier K+ current in projecting neurons from the globus pallidus. J. Neurophysiol., 1999, 82, 1512-28
+# Temperature: 22 C | EK: -80 mV
+
+const:
+    ek: -80*mV
+
+equations:
+    gat_vars: |
+        mInf = 1/(1 + exp((v/mV - (-0.373267))/(-8.568187))) : 1
+
+        mTau = (3.241643 + 19.106496/(1 + exp((v/mV - 19.220623)/4.451533)))*ms : second
+
+        dm/dt = (mInf-m)/mTau : 1
+
+    volt_eqs: |
+        IKv3_2 = gKv3_2*m**2*(v-ek) : ampere

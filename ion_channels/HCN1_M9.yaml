@@ -1,0 +1,16 @@
+# Source: Cellular expression and functional characterization of four hyperpolarization-activated pacemaker channels in cardiac and neuronal tissues. Eur. J. Biochem., 2001, 268, 1646-52
+# Temperature: 23 C | ehcn: -45 mV
+
+const:
+    ehcn : -45*mV
+
+equations:
+    gat_vars: |
+        mInf = 1.0000/(1 + exp((v/mV + 94)/8.1)) : 1
+
+        mTau = 30.000*ms : second
+
+        dm/dt = (mInf-m)/mTau : 1
+
+    volt_eqs: |
+        IHCN1 = gHCN1*m*(v-ehcn) : ampere

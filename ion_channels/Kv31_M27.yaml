@@ -1,0 +1,16 @@
+# Source: Characterization of a Shaw-related potassium channel family in rat brain. EMBO J., 1992, 11, 2473-86
+# Temperature: 23 C | EK: -65 mV
+
+const:
+    ek: -65*mV
+
+equations:
+    gat_vars: |
+        mInf = 1/(1 + exp((v/mV - 18.700)/(-9.700))) : 1
+
+        mTau = 4.000/(1 + exp((v/mV - (-46.560))/(-44.140)))*ms : second
+
+        dm/dt = (mInf-m)/mTau : 1
+
+    volt_eqs: |
+        IKv3 = -gKv3*m*(v-ek) : ampere

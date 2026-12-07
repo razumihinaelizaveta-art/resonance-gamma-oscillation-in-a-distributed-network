@@ -1,0 +1,19 @@
+# Source: Expression of a cloned rat brain potassium channel in Xenopus oocytes. Science, 1989, 244, 221-4
+# Temperature: 22 C | EK: -65 mV
+
+const:
+    ek: -65*mV
+
+equations:
+    gat_vars: |
+        mInf = 1/(1 + exp((v/mV - (-30.5000))/(-11.3943))) : 1
+        mTau = 30.0000/(1 + exp((v/mV - (-76.5600))/26.1479))*ms : second
+
+        hInf = 1/(1 + exp((v/mV - (-30.0000))/27.3943)) : 1
+        hTau = 15000.0000/(1 + exp((v/mV - (-160.5600))/(-100.0000)))*ms : second
+
+        dm/dt = (mInf-m)/mTau : 1
+        dh/dt = (hInf-h)/hTau : 1
+
+    volt_eqs: |
+        IKv1_1 = gKv1_1*m*h**2*(v-ek) : ampere
