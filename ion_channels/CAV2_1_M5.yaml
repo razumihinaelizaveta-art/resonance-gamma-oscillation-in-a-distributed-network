@@ -1,0 +1,15 @@
+# Source: Low-threshold potassium channels and a low-threshold calcium channel regulate Ca2+ spike firing in the dendrites of cerebellar Purkinje neurons: a modeling study. Brain Res., 2001, 891, 106-15
+# Temperature: 21 C | ehcn: 135 mV
+
+equations:
+    gat_vars: |
+        mAlpha = 8.5/(1 + exp((v/mV - 8)/(-12.5)))/ms : Hz
+        mBeta = 35/(1 + exp((v/mV + 74)/14.5))/ms : Hz
+
+        mInf = mAlpha/(mAlpha + mBeta) : 1
+        mTau = 1/(mAlpha + mBeta) : second
+
+        dm/dt = (mInf-m)/mTau : 1
+
+    volt_eqs: |
+        ICav2_1 = gCav2_1*m*(v-eca) : ampere

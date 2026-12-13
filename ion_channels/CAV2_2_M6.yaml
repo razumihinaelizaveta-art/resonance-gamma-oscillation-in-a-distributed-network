@@ -1,0 +1,22 @@
+# Source: Activation and inactivation properties of voltage-gated calcium currents in developing cat retinal ganglion cells. Neuroscience, 1998, 85, 239-47
+# Temperature: 36 C | ehcn: 135 mV
+
+equations:
+    gat_vars: |
+        mAlpha = (0.1*(v/mV - 20)/(1 - exp(-(v/mV - 20)/10)))/ms : Hz
+        mBeta = (0.4*exp(-(v/mV + 25)/18))/ms : Hz
+
+        mInf = mAlpha/(mAlpha + mBeta) : 1
+        mTau = 1/(mAlpha + mBeta) : second
+
+        hAlpha = (0.01*exp(-(v/mV + 50)/10))/ms : Hz
+        hBeta = (0.1/(1 + exp(-(v/mV + 17)/17)))/ms : Hz
+
+        hInf = hAlpha/(hAlpha + hBeta) : 1
+        hTau = 1/(hAlpha + hBeta) : second
+
+        dm/dt = (mInf-m)/mTau : 1
+        dh/dt = (hInf-h)/hTau : 1
+
+    volt_eqs: |
+        ICav2_2 = gCav2_2*m**2*h*(v-eca) : ampere

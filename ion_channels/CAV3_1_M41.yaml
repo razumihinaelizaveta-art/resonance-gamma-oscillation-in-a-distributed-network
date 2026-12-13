@@ -1,0 +1,19 @@
+# Source: Subunit-specific modulation of T-type calcium channels by zinc. J. Physiol. (Lond.), 2007, 578, 159-71
+# Temperature: 0 C | ehcn: 30 mV
+
+equations:
+    gat_vars: |
+        mInf = 1/(1 + exp((v/mV - (-42.921064))/(-5.163208))) : 1
+
+        mTau = (1.0 if v/mV >= -10 else
+                -0.855809 + 1.493527*exp(-(v/mV)/27.414182))*ms : second
+
+        hInf = 1/(1 + exp((v/mV - (-72.907420))/4.575763)) : 1
+
+        hTau = (9.987873 + 0.002883*exp(-(v/mV)/5.598574))*ms : second
+
+        dm/dt = (mInf - m)/mTau : 1
+        dh/dt = (hInf - h)/hTau : 1
+
+    volt_eqs: |
+        ICav3_1 = -gCav3_1*m*h*(v-eca) : ampere
