@@ -47,11 +47,11 @@ first-order in ``dt``, so perform a separate timestep convergence check.
 
 equations:
     const:
-        gNa11_a: 10 * uS
+        gNa16_a: 10 * uS
         ENa:     50.0 * mV
         temp:    35.0
     gat_vars: |
-        INa_11a = gNa11_a * (O1 + O2) * (v - ENa) : amp
+        INa_16a = gNa16_a * (O1 + O2) * (v - ENa) : amp
         
         dC1/dt = -(C1C2_a + C1I1_a)*C1 + C2C1_a*C2 + I1C1_a*I1 : 1
         dC2/dt = C1C2_a*C1 - (C2C1_a + C2O1_a + C2O2_a)*C2 + O1C2_a*O1 + O2C2_a*O2 : 1
