@@ -1,0 +1,75 @@
+#Brian2 equations for the Nav1.1 (Scn1a) six-state Markov sodium channel (Nav11_a.mod).
+
+#Translated from the NEURON NMODL mechanism ``na11a`` developed by Piero Balbi
+#(July 2016, modified January 2017).
+
+#Kinetic scheme
+#--------------
+#::
+#     I2 <---> I1 <---> O1
+#              ^        ^
+#              |        |
+#              v        v
+#              C1 <---> C2 <---> O2
+
+#with probability conservation ``O1 + O2 + C1 + C2 + I1 + I2 = 1`` and
+#temperature scaling ``Q10 = 3**((celsius - 20) / 10)``.
+
+#Units and sign convention
+#-------------------------
+#- ``ina`` has SI dimensions ``amp/meter**2`` (``1 mA/cm**2 == 10 amp/meter**2``)
+  #and follows NEURON's outward-positive sign convention: ``ina = g * (v - ena)``.
+  #In a Brian2 membrane equation:
+  #- ``NeuronGroup``: ``dv/dt = (-ina + I_ext - ...) / Cm : volt``
+  #- ``SpatialNeuron``: ``Im = -ina - ... : amp/meter**2``
+#- ``g`` and ``gbar`` have dimensions ``siemens/meter**2``
+  #(``0.1 mho/cm**2 == 0.1 * siemens / cm**2 == 1000 * siemens / meter**2``).
+#- ``v`` and ``ena`` have dimensions ``volt``; ``celsius`` is a dimensionless
+  #scalar temperature in degrees Celsius. Note that ``DEFAULT_PARAMS["celsius"]``
+  #is ``20.0`` (the model's Q10 reference temperature where ``Q10 == 1``), while
+  #NEURON's global default is ``6.3``. In NEURON ``Q10`` is computed once in
+  #``INITIAL``, whereas the Brian2 ``Q10`` subexpression reflects ``celsius``
+  #dynamically.
+
+#Numerical integration note (stiffness & cables)
+#-----------------------------------------------
+#The kinetic matrix is stiff: the largest eigenvalue magnitude reaches
+#``~58.2 / ms`` (``tau_min ~ 17.2 us``) at ``20 degC`` and ``~376.4 / ms``
+#(``tau_min ~ 2.66 us``) at ``37 degC``. For single-compartment ``NeuronGroup``
+#simulations, use ``method='rk4'`` with ``dt <= 0.005*ms`` at ``20 degC`` or
+#``dt <= 0.001*ms`` to ``0.002*ms`` at ``37 degC`` (RK4 stability limit is
+#``~0.048*ms`` at ``20 degC`` and ``~0.0074*ms`` at ``37 degC``). Avoid
+#``exponential_euler`` for large timesteps because diagonal splitting across
+#coupled Markov states introduces first-order error. For multicompartment
+#``SpatialNeuron`` cables, Brian2's split spatial voltage update converges
+#first-order in ``dt``, so perform a separate timestep convergence check.
+
+equations:
+    const:
+        gNa11_a: 10 * uS
+        ENa:     50.0 * mV
+        temp:    35.0
+    gat_vars: |
+        INa_11a = gNa11_a * (O1 + O2) * (v - ENa) : amp
+        
+        dC1/dt = -(C1C2_a + C1I1_a)*C1 + C2C1_a*C2 + I1C1_a*I1 : 1
+        dC2/dt = C1C2_a*C1 - (C2C1_a + C2O1_a + C2O2_a)*C2 + O1C2_a*O1 + O2C2_a*O2 : 1
+        dO1/dt = C2O1_a*C2 - (O1C2_a + O1I1_a)*O1 + I1O1_a*I1 : 1
+        dO2/dt = C2O2_a*C2 - O2C2_a*O2 : 1
+        dI1/dt = C1I1_a*C1 + O1I1_a*O1 - (I1O1_a + I1C1_a + I1I2_a)*I1 + I2I1_a*I2 : 1
+        I2 = 1 - C1 - C2 - O1 - O2 - I1 : 1
+        
+        Q10 = 3**((temp - 20.0) / 10.0) : 1
+        
+        C1C2_a = Q10 * (18 / (1 + exp((v - (-7*mV)) / (-10*mV)))) / ms : Hz
+        C2C1_a = Q10 * (3 / (1 + exp((v - (-37*mV)) / (10*mV))) + 18 / (1 + exp((v - (-7*mV)) / (-10*mV)))) / ms : Hz
+        C2O1_a = Q10 * (18 / (1 + exp((v - (-7*mV)) / (-10*mV)))) / ms : Hz
+        O1C2_a = Q10 * (3 / (1 + exp((v - (-37*mV)) / (10*mV))) + 18 / (1 + exp((v - (-7*mV)) / (-10*mV)))) / ms : Hz
+        C2O2_a = Q10 * (0.08 / (1 + exp((v - (-10*mV)) / (-15*mV)))) / ms : Hz
+        O2C2_a = Q10 * (2 / (1 + exp((v - (-50*mV)) / (7*mV))) + 0.2 / (1 + exp((v - (-20*mV)) / (-10*mV)))) / ms : Hz
+        O1I1_a = Q10 * (8 / (1 + exp((v - (-37*mV)) / (13*mV))) + 17 / (1 + exp((v - (-7*mV)) / (-15*mV)))) / ms : Hz
+        I1O1_a = Q10 * (0.00001 / (1 + exp((v - (-37*mV)) / (10*mV)))) / ms : Hz
+        I1C1_a = Q10 * (0.21 / (1 + exp((v - (-61*mV)) / (7*mV)))) / ms : Hz
+        C1I1_a = Q10 * (0.3 / (1 + exp((v - (-61*mV)) / (-5.5*mV)))) / ms : Hz
+        I1I2_a = Q10 * (0.0015 / (1 + exp((v - (-90*mV)) / (-5*mV)))) / ms : Hz
+        I2I1_a = Q10 * (0.0075 / (1 + exp((v - (-90*mV)) / (15*mV)))) / ms : Hz
